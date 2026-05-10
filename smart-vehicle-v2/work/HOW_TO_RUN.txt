@@ -1,0 +1,128 @@
+═══════════════════════════════════════════════════════════════
+  SMART VEHICLE MANAGEMENT SYSTEM — SETUP & RUN GUIDE (V2)
+═══════════════════════════════════════════════════════════════
+
+DEFAULT LOGIN CREDENTIALS (from seed data)
+───────────────────────────────────────────
+  System Admin : admin@example.com   / admin123
+  Vehicle Owner: owner@example.com   / admin123
+  Garage Admin : garage@example.com  / admin123
+
+WHAT'S NEW IN V2
+─────────────────
+  ✅ Ownership Transfer Admin Approval Workflow
+     - Owner initiates transfer + OTP verification
+     - After OTP → status = "Pending Admin Approval"
+     - System Admin approves or rejects with reason
+     - Vehicle history stays with vehicle (not owner)
+
+  ✅ Garage / Service Center Registration Approval Workflow
+     - Full garage registration form (2-step)
+     - After email OTP → status = "Pending Admin Approval"
+     - Garage cannot log in until approved
+     - Admin approves/rejects with reason
+     - Rejected garages see clear rejection message
+
+STEP 1 — DATABASE MIGRATION
+─────────────────────────────
+  1. Open phpMyAdmin or MySQL CLI
+  2. Select database: smart_vehicle_db
+  3. Run: backend/scripts/migration_v2.sql
+
+  This migration:
+  • Creates ownership_transfer_requests table (replaces old ownership_transfers)
+  • Creates vehicle_ownership_history table
+  • Adds columns to garages table (service_type, district, etc.)
+  • Migrates existing completed transfers to history
+
+STEP 2 — BACKEND
+──────────────────
+  cd backend
+  npm install
+  # Copy .env.example to .env and set your values:
+  #   DB_HOST, DB_USER, DB_PASSWORD, DB_NAME
+  #   JWT_SECRET
+  #   SMTP_USER, SMTP_PASS (Gmail App Password for OTP emails)
+  npm start
+  # Runs on http://localhost:5000
+
+STEP 3 — OWNER FRONTEND (Vehicle Owner)
+─────────────────────────────────────────
+  cd owner-frontend
+  npm install
+  npm run dev
+  # Runs on http://localhost:5173
+
+STEP 4 — GARAGE FRONTEND
+──────────────────────────
+  cd garage-frontend
+  npm install
+  npm run dev
+  # Runs on http://localhost:5174
+  # NEW: /register route for garage registration
+
+STEP 5 — ADMIN FRONTEND
+─────────────────────────
+  cd admin-frontend
+  npm install
+  npm run dev
+  # Runs on http://localhost:5175
+
+NEW PAGES & ROUTES
+───────────────────
+  Admin:
+    /garage-approvals      — Approve/reject garage registrations
+    /ownership-transfers   — Approve/reject ownership transfers
+
+  Garage:
+    /register              — New 2-step garage registration form
+    /login                 — Shows pending/rejected status clearly
+
+  Owner:
+    Transfer page          — Step 4 now shows "Pending Admin Approval"
+                             instead of completing immediately
+    Transfer History       — Shows status badges (pending_admin, approved, rejected)
+
+OWNERSHIP TRANSFER WORKFLOW (NEW)
+───────────────────────────────────
+  1. Owner → Transfer page → Select vehicle → Enter new owner email
+  2. System sends OTP to CURRENT owner's email
+  3. Owner enters OTP → status becomes "pending_admin"
+  4. Admin Dashboard → Ownership Transfers → View pending requests
+  5. Admin approves → vehicle owner_id changes, history logged
+     Admin rejects → vehicle stays with current owner, both notified
+
+GARAGE REGISTRATION WORKFLOW (NEW)
+────────────────────────────────────
+  1. Garage owner → /register → Fill personal + garage details
+  2. Submit → OTP sent to email for verification
+  3. Verify OTP → status becomes "pending" (awaiting admin)
+  4. Admin Dashboard → Garage Approvals → View pending registrations
+  5. Admin approves → garage owner can now log in
+     Admin rejects → garage owner sees rejection reason on login
+
+VEHICLE HISTORY AFTER TRANSFER
+────────────────────────────────
+  All service records, maintenance, repairs are linked to vehicle_id.
+  When ownership changes, the new owner sees ALL previous records.
+  Old owner loses full owner access after transfer is approved.
+
+API ENDPOINTS (NEW)
+────────────────────
+  POST /api/owner/vehicles/:id/transfer/send-otp    — Send OTP
+  POST /api/owner/vehicles/:id/transfer/verify-otp  — Verify OTP
+  GET  /api/owner/transfers/history                  — Transfer history
+  GET  /api/owner/transfers/status/:id               — Transfer status
+  POST /api/owner/transfer/check-owner               — Check if email is valid owner
+
+  GET   /api/admin/transfers                          — All transfers
+  PATCH /api/admin/transfers/:id/approve              — Approve
+  PATCH /api/admin/transfers/:id/reject               — Reject
+
+  GET   /api/admin/garages                            — All garages
+  GET   /api/admin/garages/pending                    — Pending garages
+  PATCH /api/admin/garages/:id/approve                — Approve garage
+  PATCH /api/admin/garages/:id/reject                 — Reject garage
+
+  POST  /api/auth/register-garage                     — Extended registration
+═══════════════════════════════════════════════════════════════
