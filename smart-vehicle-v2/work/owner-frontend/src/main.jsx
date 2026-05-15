@@ -4,7 +4,6 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 import App from './App';
 import './index.css';
 
-// Apply dark mode from localStorage on first load
 if (localStorage.getItem('va_dark') === 'true' ||
     (!localStorage.getItem('va_dark') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
   document.documentElement.classList.add('dark');

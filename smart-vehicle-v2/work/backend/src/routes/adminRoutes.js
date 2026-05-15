@@ -1,4 +1,4 @@
-// src/routes/adminRoutes.js
+
 const express = require('express');
 const { adminUserActivityReport, adminServiceUsageReport, adminRevenueReport, adminVehicleHealthReport } = require('../controllers/reportController');
 const router  = express.Router();
@@ -24,7 +24,7 @@ const {
   adminGetAllTransfers, adminApproveTransfer, adminRejectTransfer,
 } = require('../controllers/transferController');
 
-// All admin routes require auth + system_admin role
+
 router.use(auth, isSystemAdmin);
 
 router.get('/dashboard',                    getDashboard);
@@ -43,7 +43,7 @@ router.get('/garages/pending',              getPendingGarages);
 router.patch('/garages/:id/approve',        approveGarage);
 router.patch('/garages/:id/reject',         rejectGarage);
 
-// Ownership Transfer Admin Routes
+
 router.get('/transfers',                    adminGetAllTransfers);
 router.patch('/transfers/:id/approve',      adminApproveTransfer);
 router.patch('/transfers/:id/reject',       adminRejectTransfer);
@@ -53,7 +53,7 @@ router.get('/analytics',                    getAnalytics);
 router.get('/audit-logs',                   getAuditLogs);
 router.get('/reports',                      getReports);
 
-// ── Reports ────────────────────────────────────────────────────────
+
 router.get('/reports/user-activity',    adminUserActivityReport);
 router.get('/reports/service-usage',    adminServiceUsageReport);
 router.get('/reports/revenue',          adminRevenueReport);

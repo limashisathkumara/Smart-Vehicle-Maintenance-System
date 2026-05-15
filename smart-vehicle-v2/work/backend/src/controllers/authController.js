@@ -367,4 +367,33 @@ const getMe = async (req, res) => {
   }
 };
 
-module.exports = { registerOwner, registerGarage, verifyOTP, resendOTP, login, googleAuth, getMe };
+// ── PUT /api/auth/profile ─────────────────────────────────────────
+const updateProfile = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { name, phone } = req.body;
+
+    if (!name || !name.trim()) {
+      return res.status(400).json({ error: 'Full name is required.' });
+    }
+
+    await db.execute(
+      `UPDATE users SET name = ?, phone = ? WHERE id = ?`,
+      [name.trim(), phone?.trim() || null, userId]
+    );
+
+    const [rows] = await db.execute(
+      `SELECT id, name, email, phone, role, status, avatar_url, google_id,
+              auth_provider, is_verified, language, created_at
+       FROM users WHERE id = ?`,
+      [userId]
+    );
+
+    res.json({ message: 'Profile updated successfully.', user: rows[0] });
+  } catch (err) {
+    console.error('[updateProfile]', err);
+    res.status(500).json({ error: 'Failed to update profile.' });
+  }
+};
+
+module.exports = { registerOwner, registerGarage, verifyOTP, resendOTP, login, googleAuth, getMe, updateProfile };

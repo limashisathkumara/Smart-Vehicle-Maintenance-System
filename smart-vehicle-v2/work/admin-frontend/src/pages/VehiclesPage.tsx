@@ -1,7 +1,3 @@
-// vehicle-admin/vehicle-admin/src/pages/VehiclesPage.tsx
-// Replace your existing VehiclesPage.tsx with this file.
-// Handles vehicle approval/rejection workflow.
-
 import { useState, useEffect } from 'react';
 import { vehiclesAPI } from '../services/api';
 

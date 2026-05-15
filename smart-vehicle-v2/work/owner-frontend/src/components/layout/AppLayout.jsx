@@ -112,6 +112,33 @@ export default function AppLayout() {
     setNotifs(prev => prev.map(n => ({ ...n, is_read: true })));
   };
 
+  // Map notification type/title to the correct page
+  const getNotifLink = (n) => {
+    const title = (n.title || '').toLowerCase();
+    const msg   = (n.message || '').toLowerCase();
+    const type  = (n.type || '').toLowerCase();
+    if (type === 'transfer' || title.includes('transfer'))    return '/transfer';
+    if (type === 'overdue'  || title.includes('overdue'))     return '/services';
+    if (type === 'reminder' || title.includes('reminder'))    return '/services';
+    if (type === 'service'  || title.includes('service'))     return '/services';
+    if (title.includes('oil') || msg.includes('oil change'))  return '/services';
+    if (title.includes('vehicle') || msg.includes('vehicle')) return '/vehicles';
+    if (title.includes('booking') || type === 'booking')      return '/service-requests';
+    if (title.includes('request') || type === 'request')      return '/service-requests';
+    if (title.includes('analytic'))                           return '/analytics';
+    return '/dashboard';
+  };
+
+  const handleNotifClick = async (n) => {
+    if (!n.is_read) {
+      notifAPI.markRead?.(n.id).catch(() => {});
+      setNotifs(prev => prev.map(x => x.id === n.id ? { ...x, is_read: true } : x));
+      setUnread(prev => Math.max(0, prev - 1));
+    }
+    setNotifOpen(false);
+    navigate(getNotifLink(n));
+  };
+
   const firstName = user?.name?.split(' ')[0] || 'User';
 
   /* ── Sidebar ── */
@@ -239,7 +266,9 @@ export default function AppLayout() {
                       {t('nav.noNotifications', { defaultValue:'No notifications' })}
                     </div>
                   ) : notifs.slice(0,8).map(n => (
-                    <div key={n.id} className={`px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 ${!n.is_read ? 'bg-brand-50/50 dark:bg-brand-900/10' : ''}`}>
+                    <div key={n.id}
+                      onClick={() => handleNotifClick(n)}
+                      className={`px-4 py-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors ${!n.is_read ? 'bg-brand-50/50 dark:bg-brand-900/10' : ''}`}>
                       <div className="flex items-start gap-2">
                         <span className="text-base mt-0.5">
                           {n.type==='overdue'?'🔴':n.type==='reminder'?'🟡':n.type==='request'?'🔧':'🔔'}

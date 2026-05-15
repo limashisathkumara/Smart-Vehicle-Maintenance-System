@@ -1,6 +1,3 @@
-// garage-frontend/src/services/api.js
-// All old export names kept — all routes point to the new unified backend.
-
 import axios from 'axios';
 
 const api = axios.create({
@@ -82,8 +79,8 @@ export const serviceRecordAPI = {
 
 // ── APPOINTMENTS ──────────────────────────────────────────────────
 export const appointmentAPI = {
-  getAll:   (params)   => api.get('/garage/service-requests', { params: { ...params, status: 'scheduled' } }),
-  getRange: (from, to) => api.get('/garage/service-requests', { params: { status: 'scheduled', from, to } }),
+  getAll:   (params)   => api.get('/garage/appointments', { params }),
+  getRange: (from, to) => api.get('/garage/appointments', { params: { from, to } }),
   create:   (data)     => api.post('/garage/appointments', data),
   update:   (id, data) => api.put('/garage/appointments/' + id, data),
   cancel:   (id)       => api.delete('/garage/appointments/' + id),
@@ -105,7 +102,7 @@ export const vehicleAPI = {
   update:   (id, data) => api.put('/garage/service-requests/' + id, data),
 };
 
-// ── NOTIFICATIONS ─────────────────────────────────────────────────
+
 export const notificationAPI = {
   getAll:      (params) => api.get('/owner/notifications', { params }),
   markRead:    (id)     => api.patch('/owner/notifications/' + id + '/read'),

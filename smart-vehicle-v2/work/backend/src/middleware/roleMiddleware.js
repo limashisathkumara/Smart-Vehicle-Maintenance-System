@@ -1,6 +1,3 @@
-// src/middleware/roleMiddleware.js
-// Usage:  router.get('/route', auth, requireRole('system_admin'), handler)
-//         router.get('/route', auth, requireRole('owner','system_admin'), handler)
 
 const requireRole = (...allowedRoles) => {
   return (req, res, next) => {
@@ -14,7 +11,7 @@ const requireRole = (...allowedRoles) => {
       });
     }
 
-    // Block blocked users from everything
+    
     if (req.user.status === 'blocked') {
       return res.status(403).json({ error: 'Your account has been blocked.' });
     }
@@ -23,7 +20,7 @@ const requireRole = (...allowedRoles) => {
   };
 };
 
-// Convenience shortcuts
+
 const isOwner      = requireRole('owner');
 const isGarageAdmin = requireRole('garage_admin');
 const isSystemAdmin = requireRole('system_admin');

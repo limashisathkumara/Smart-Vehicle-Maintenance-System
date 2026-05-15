@@ -81,19 +81,25 @@ export const auditLogsAPI = {
 // ── SETTINGS ─────────────────────────────────────────────────────
 export const settingsAPI = {
   get:    () => Promise.resolve({ data: {} }),
-  update: (_data: any) => Promise.resolve({ data: {} }),
+  update: (_data: unknown) => Promise.resolve({ data: {} }),
 }
 
 // ── ADMIN COMBINED API ────────────────────────────────────────────
-// Unified adminAPI object used by new pages
 export const adminAPI = {
-  // Garages
-  getGarages:     (status?: string) => api.get('/admin/garages', { params: status ? { status } : {} }),
-  approveGarage:  (id: number) => api.patch(`/admin/garages/${id}/approve`),
-  rejectGarage:   (id: number, reason: string) => api.patch(`/admin/garages/${id}/reject`, { reason }),
-
-  // Ownership Transfers
-  getTransfers:    (status?: string) => api.get('/admin/transfers', { params: status ? { status } : {} }),
-  approveTransfer: (id: number, note?: string) => api.patch(`/admin/transfers/${id}/approve`, { note }),
-  rejectTransfer:  (id: number, reason: string) => api.patch(`/admin/transfers/${id}/reject`, { reason }),
+  getGarages:      (status?: string) =>
+                     api.get('/admin/garages', { params: status ? { status } : {} }),
+  approveGarage:   (id: number) =>
+                     api.patch(`/admin/garages/${id}/approve`),
+  rejectGarage:    (id: number, reason: string) =>
+                     api.patch(`/admin/garages/${id}/reject`, { reason }),
+  getUsers:        (params?: object) =>
+                     api.get('/admin/users', { params }),
+  updateUserStatus:(id: number, status: string) =>
+                     api.patch(`/admin/users/${id}/status`, { status }),
+  getTransfers:    (status?: string, risk?: string) =>
+                     api.get('/admin/transfers', { params: { status, risk } }),
+  approveTransfer: (id: number, note?: string) =>
+                     api.patch(`/admin/transfers/${id}/approve`, { note }),
+  rejectTransfer:  (id: number, reason: string) =>
+                     api.patch(`/admin/transfers/${id}/reject`, { reason }),
 }

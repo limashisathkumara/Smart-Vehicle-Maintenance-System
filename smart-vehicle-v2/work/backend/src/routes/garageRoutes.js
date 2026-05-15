@@ -11,8 +11,7 @@ const {
 
 const db = require('../config/db');
 
-// Middleware: require auth + garage_admin role + approved status
-// Does a fresh DB lookup so stale JWTs don't cause false 403s
+
 const requireApprovedGarage = async (req, res, next) => {
   try {
     const [[user]] = await db.execute(
@@ -34,11 +33,11 @@ const requireApprovedGarage = async (req, res, next) => {
       }
       return res.status(403).json({ error: 'Access denied.' });
     }
-    req.user.status = status; // keep fresh
+    req.user.status = status; 
     next();
   } catch (err) {
     console.error('[requireApprovedGarage]', err);
-    // Fall back to JWT status if DB check fails
+   
     if (req.user.status !== 'approved') {
       return res.status(403).json({ error: 'Access denied.' });
     }
@@ -54,11 +53,11 @@ router.put('/profile',                      updateGarageProfile);
 router.get('/earnings',                     getEarnings);
 router.get('/customers',                    getGarageCustomers);
 
-// ── Service Requests ──────────────────────────────────────────────
-router.get('/service-requests',             getGarageServiceRequests);
-router.patch('/service-requests/:id',       updateServiceRequest);  // generic update (backward compat)
 
-// Specific action routes expected by the garage frontend
+router.get('/service-requests',             getGarageServiceRequests);
+router.patch('/service-requests/:id',       updateServiceRequest);  
+
+
 router.patch('/service-requests/:id/accept', async (req, res) => {
   try {
     const [garageRows] = await db.execute('SELECT id FROM garages WHERE user_id=?', [req.user.id]);
@@ -184,7 +183,7 @@ router.patch('/service-requests/:id/complete', async (req, res) => {
   }
 });
 
-// ── Appointments ──────────────────────────────────────────────────
+
 router.get('/appointments', async (req, res) => {
   try {
     const [garageRows] = await db.execute('SELECT id FROM garages WHERE user_id=?', [req.user.id]);

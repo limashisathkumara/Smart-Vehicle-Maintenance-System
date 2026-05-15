@@ -1,4 +1,3 @@
-// admin-frontend/src/pages/OwnershipTransfersPage.tsx
 import { useState, useEffect, useCallback } from 'react'
 import toast from 'react-hot-toast'
 import { adminAPI } from '../services/api'

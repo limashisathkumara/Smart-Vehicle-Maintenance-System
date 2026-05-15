@@ -1,5 +1,4 @@
-// vehicle-admin/src/components/ProtectedRoute.tsx
-// Create this new file in the system admin frontend.
+
 
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -21,7 +20,7 @@ const ProtectedRoute = ({ children }: Props) => {
 
   if (!user) return <Navigate to="/login" replace />;
 
-  // This portal is ONLY for system admins
+  
   if (user.role !== 'system_admin') return <Navigate to="/login" replace />;
 
   return <>{children}</>;

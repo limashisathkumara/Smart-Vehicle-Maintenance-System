@@ -20,14 +20,14 @@ const {
   checkOwner, getTransferStatus,
 } = require('../controllers/transferController');
 
-// All owner routes require auth + owner role
+
 router.use(auth, isOwner);
 
 router.get('/dashboard',                              getOwnerDashboard);
 router.get('/vehicles',                               getOwnerVehicles);
 router.post('/vehicles/register',                     registerVehicle);
 
-// Ownership Transfer
+
 router.post('/vehicles/:vehicleId/transfer/send-otp', sendTransferOTP);
 router.post('/vehicles/:vehicleId/transfer/verify-otp', verifyTransferOTP);
 router.get('/transfers/history',                      getTransferHistory);
@@ -47,7 +47,6 @@ router.get('/notifications',                          getOwnerNotifications);
 router.patch('/notifications/:id/read',               markNotificationRead);
 router.patch('/notifications/read-all',               markAllNotificationsRead);
 
-// ── Reports / PDF ──────────────────────────────────────────────────
 router.get('/reports/service-history',   ownerServiceHistoryPDF);
 router.get('/reports/maintenance',       ownerMaintenancePDF);
 

@@ -1,7 +1,3 @@
-// vehicle-admin/vehicle-admin/src/pages/DashboardPage.tsx
-// Replace your existing DashboardPage.tsx with this file.
-// Fetches real data from the backend API.
-
 import { useState, useEffect } from 'react';
 import { adminDashboardAPI } from '../services/api';
 

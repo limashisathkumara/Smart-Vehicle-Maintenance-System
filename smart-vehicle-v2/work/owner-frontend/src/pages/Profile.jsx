@@ -108,39 +108,63 @@ export default function Profile() {
   return (
     <div className="max-w-2xl mx-auto space-y-5 animate-fade-up pb-8">
 
-      {/* Hero card */}
+      {/* ── Hero banner card ── */}
       <div className="card overflow-hidden">
-        <div className="h-24 bg-gradient-to-br from-brand-600 via-brand-700 to-[#075985] relative">
-          <div className="absolute inset-0 opacity-[0.06]"
-            style={{ backgroundImage:'linear-gradient(rgba(255,255,255,0.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.5) 1px,transparent 1px)', backgroundSize:'20px 20px' }}/>
+
+        {/* Banner background — taller, rich gradient with pattern */}
+        <div className="relative h-36 bg-gradient-to-br from-brand-600 via-brand-700 to-[#075985]">
+          {/* Grid pattern overlay */}
+          <div className="absolute inset-0 opacity-[0.07]"
+            style={{
+              backgroundImage: 'linear-gradient(rgba(255,255,255,0.6) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.6) 1px,transparent 1px)',
+              backgroundSize: '24px 24px'
+            }}/>
+          {/* Soft radial glow */}
+          <div className="absolute -top-8 -left-8 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none"/>
+          <div className="absolute -bottom-6 right-12 w-32 h-32 rounded-full bg-brand-300/20 blur-2xl pointer-events-none"/>
+
+          {/* Name + email shown IN the banner, bottom-left */}
+          <div className="absolute bottom-4 left-[104px] right-4">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-lg font-bold text-white drop-shadow-sm leading-tight">
+                {profile.name}
+              </h1>
+              {isGoogleLinked && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-white/20 text-white px-1.5 py-0.5 rounded-full backdrop-blur-sm border border-white/25">
+                  <GoogleIcon size={8}/> Google
+                </span>
+              )}
+              {profile.is_verified && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-400/25 text-emerald-100 px-1.5 py-0.5 rounded-full backdrop-blur-sm border border-emerald-300/30">
+                  <ShieldCheck className="w-2.5 h-2.5"/> Verified
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-brand-100/80 mt-0.5 truncate">{profile.email}</p>
+          </div>
         </div>
-        <div className="px-6 pb-6">
-          <div className="flex items-end gap-4 -mt-10 mb-4">
-            <ProfileAvatar user={profile} size={80}/>
-            <div className="pb-1 flex-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">{profile.name}</h1>
-                {isGoogleLinked && (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 px-2 py-0.5 rounded-full border border-red-200/60 dark:border-red-800/40">
-                    <GoogleIcon size={10}/> Google
-                  </span>
-                )}
-                {profile.is_verified && (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-200/60 dark:border-emerald-800/40">
-                    <ShieldCheck className="w-3 h-3"/> {t('profile.verified')}
-                  </span>
-                )}
-              </div>
-              <p className="text-sm text-slate-400 mt-0.5">{profile.email}</p>
+
+        {/* Avatar — sits half in banner, half below */}
+        <div className="px-6 pb-5">
+          <div className="flex items-end gap-4 -mt-10 mb-5">
+            {/* Avatar with ring */}
+            <div className="shrink-0 z-10">
+              <ProfileAvatar user={profile} size={80}/>
+            </div>
+            {/* Role badge — visible below banner on mobile */}
+            <div className="pb-1 flex-1 hidden sm:flex items-end justify-end">
+              <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 capitalize bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">
+                {profile.role || 'Owner'}
+              </span>
             </div>
           </div>
 
           {/* Tab bar */}
           <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
             {[
-              { id:'profile',  label: t('profile.tabProfile')  },
-              { id:'security', label: t('profile.tabSecurity') },
-              { id:'settings', label: t('profile.tabSettings') },
+              { id: 'profile',  label: t('profile.tabProfile')  },
+              { id: 'security', label: t('profile.tabSecurity') },
+              { id: 'settings', label: t('profile.tabSettings') },
             ].map(({ id, label }) => (
               <button key={id} onClick={() => setTab(id)}
                 className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all

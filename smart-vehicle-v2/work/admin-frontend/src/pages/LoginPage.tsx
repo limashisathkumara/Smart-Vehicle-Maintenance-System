@@ -1,7 +1,3 @@
-// admin-frontend/src/pages/LoginPage.tsx
-// System Admin login — only system_admin role accounts are accepted.
-// No public registration. Accounts are seeded via backend/scripts/seedAdmins.js
-
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'

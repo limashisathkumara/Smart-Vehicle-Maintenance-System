@@ -1,4 +1,3 @@
-// admin-frontend/src/context/AuthContext.tsx
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';

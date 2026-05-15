@@ -1,6 +1,3 @@
-// vehicle-admin/vehicle-admin/src/pages/ServiceCentersPage.tsx
-// Replace your existing ServiceCentersPage.tsx with this file.
-
 import { useState, useEffect } from 'react';
 import { garagesAPI } from '../services/api';
 

@@ -92,23 +92,24 @@ export const reportAPI = {
 // ── Ownership Transfer API ───────────────────────────────────────
 // Uses the new RESTful routes: /api/owner/vehicles/:id/transfer/*
 export const transferAPI = {
-  getVehicles: ()       => api.get('/owner/vehicles'),
-  checkOwner:  (data)   => api.post('/owner/transfer/check-owner', data),
-  getHistory:  ()       => api.get('/owner/transfers/history'),
-
-  // Send OTP to current owner's email
-  sendOTP: ({ vehicle_id, new_owner_email }) =>
-    api.post(`/owner/vehicles/${vehicle_id}/transfer/send-otp`, { newOwnerEmail: new_owner_email }),
-
-  // Verify OTP — status becomes pending_admin (NOT completed yet)
-  verifyOTP: ({ transfer_id, vehicle_id, otp }) =>
-    api.post(`/owner/vehicles/${vehicle_id}/transfer/verify-otp`, { otp, transferId: transfer_id }),
-  // Get transfer status
-  getStatus: (transferId) => api.get(`/owner/transfers/status/${transferId}`),
-
-  // Resend OTP (re-call send-otp with same data)
-  resendOTP: ({ vehicle_id, new_owner_email }) =>
-    api.post(`/owner/vehicles/${vehicle_id}/transfer/send-otp`, { newOwnerEmail: new_owner_email }),
+  getVehicles:  ()            => api.get('/owner/vehicles'),
+  sendOTP:      (data)        => {
+    const vid = parseInt(data.vehicle_id);
+    if (!vid || isNaN(vid)) return Promise.reject(new Error('Invalid vehicle ID'));
+    // Normalize to camelCase so backend receives newOwnerEmail (not new_owner_email)
+    const payload = {
+      newOwnerEmail: data.new_owner_email || data.newOwnerEmail,
+    };
+    return api.post(`/owner/vehicles/${vid}/transfer/send-otp`, payload);
+  },
+  verifyOTP:    (data)        => {
+    const vid = parseInt(data.vehicle_id);
+    if (!vid || isNaN(vid)) return Promise.reject(new Error('Invalid vehicle ID'));
+    return api.post(`/owner/vehicles/${vid}/transfer/verify-otp`, data);
+  },
+  getHistory:   ()            => api.get('/owner/transfers/history'),
+  getStatus:    (id)          => api.get(`/owner/transfers/status/${id}`),
+  checkOwner:   (data)        => api.post('/owner/transfer/check-owner', data),
 };
 
 export const adminAPI = {
